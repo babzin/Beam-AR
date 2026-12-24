@@ -1,61 +1,131 @@
 # Beam AR
 
-Beam AR is a privacy-first, real-world augmented-reality multiplayer game. Players join a private match and use their phones to interact with shared virtual objectives and one another through on-screen game mechanics.
+**A privacy-first, consent-based multiplayer augmented-reality game.**
 
-**The game is entirely virtual.** It does not use real weapons, weapon attachments, physical projectiles, or instructions to aim at people. Player interactions are represented by safe touchscreen actions and virtual game effects.
+Beam AR is a mobile game concept where people join a private match and interact with shared virtual objectives and game elements through their phones. The experience is designed around safe, touchscreen-based virtual gameplay.
+
+> **Safety by design:** Beam AR is entirely digital. It does not use real weapons, weapon attachments, physical projectiles, or real-world targeting. Bystanders are never enrolled or tracked as players.
 
 ## Project status
 
-**Stage:** Architecture and repository foundation  
-**Budget:** $0 — free/open-source tools and local development only  
-**Development environment:** Antigravity inside Visual Studio Code  
-**Initial platform:** Android; iOS remains a later compatibility target  
-**Implementation status:** No application implementation has started.
+| Item | Current status |
+|---|---|
+| Project stage | Architecture and repository foundation complete |
+| Current phase | Phase 1 — environment and mobile app shell |
+| Budget | $0 target; free and open-source tooling only |
+| Development environment | Antigravity in Visual Studio Code |
+| Initial platform | Android |
+| Game engine | Unity + C# (proposed; compatibility and license checks required) |
+| Application code | Not yet implemented |
+| Backend and database | Not required for the first local prototype |
 
-## Product principles
+The architecture and product requirements are documented. The Unity application itself has not yet been generated. Phase 1 is not complete until the project builds and launches on a physical Android device.
 
-- Safety-first, consent-based play in suitable, host-approved spaces.
-- Privacy by design: no facial recognition and no upload of raw camera footage for player identification.
-- Only enrolled participants are game participants; bystanders are not enrolled or tracked as players.
-- Temporary visual tracking and spatial data are minimized and expire when no longer needed.
-- Ambiguous identity must trigger confirmation, never a silent player reassignment.
-- The server is authoritative for match rules, scores, and health-like virtual game state.
-- Portrait and landscape layouts are supported without restarting a match.
-- Build the smallest testable vertical slice before adding complex features.
+## Product goals
 
-## Architecture at a glance
+- Let consenting players create and join private matches.
+- Give each enrolled participant a temporary match identity.
+- Support shared virtual objectives and safe on-screen interactions.
+- Preserve match identity when a player is briefly out of view.
+- Ask for confirmation when visual tracking is uncertain; never silently swap identities.
+- Support portrait and landscape layouts.
+- Prove the core experience on a small number of real devices before expanding scope.
+
+## Safety and privacy commitments
+
+- Participation is opt-in and limited to people who have joined the match.
+- The host must choose a suitable play area. The game must not encourage running, trespassing, entering roads, climbing, or approaching strangers.
+- Bystanders are not identified, enrolled, scored, or tracked as players.
+- No facial recognition, face embeddings, or biometric identity matching.
+- Raw camera footage stays on the device and is not uploaded for player identification.
+- Camera access is requested only when needed and can be paused by the user.
+- Temporary tracking and spatial references are minimized and cleared when the match ends.
+- A lost camera track is not the same as elimination from a match.
+- Last-known positions must never be presented as live positions.
+
+Read [Privacy and Security](docs/PRIVACY_SECURITY.md) for the full requirements.
+
+## Proposed technical direction
+
+These are candidates and architectural decisions to validate, not claims about implemented functionality.
 
 | Area | Initial direction |
 |---|---|
-| Mobile game | Unity + C# |
-| AR | Unity AR Foundation; device AR provider selected after device checks |
-| Local vision experiments | On-device person detection/tracking evaluation; no face recognition |
-| Multiplayer | Evaluate Unity Netcode for GameObjects and a small host-authoritative prototype |
-| Backend | Keep the first prototype host/local; introduce a lightweight service only when required |
-| Persistence | No central database in the first prototype; evaluate SQLite/PostgreSQL when persistence is justified |
-| Admin | Deferred; no admin dashboard in the first playable prototype |
-| Tests | Unity Test Framework plus device-based acceptance tests |
+| Mobile application | Unity and C# |
+| AR | Unity AR Foundation with a compatible Android provider |
+| Android support | Verify target-device support before committing to a device baseline |
+| Multiplayer | Small host-authoritative local-network prototype |
+| Computer vision | Evaluate on-device detection/tracking; no face recognition |
+| Match state | In-memory for the first prototype |
+| Backend | None required for the first local prototype |
+| Persistence | Deferred until a demonstrated need |
+| Automated tests | Unity Test Framework plus real-device acceptance tests |
 
-These are provisional architecture choices, not a claim that every service or feature is already implemented. See the architecture decision records in `docs/decisions/`.
+Unity AR Foundation does not, by itself, solve shared spatial alignment between multiple phones. That is a separate experiment with a synchronized virtual-board fallback if reliable alignment cannot be demonstrated.
+
+## Development roadmap
+
+Work is divided into gated phases. Each phase must meet its exit criteria and pass review before the next phase begins.
+
+1. **Phase 0 — Architecture and repository foundation:** product requirements, architecture, data model, privacy/security, test strategy, roadmap, and repository conventions.
+2. **Phase 1 — Environment and mobile shell:** verify the free toolchain, generate the Unity Android project, create a minimal boot scene, and build/run on a physical device.
+3. **Phase 2 — Basic UI and local match state.**
+4. **Phase 3 — Two-device local multiplayer.**
+5. **Phase 4 — Camera and AR capability test.**
+6. **Phase 5 — Shared spatial reference experiment.**
+7. **Phase 6 — Participant registration and association prototype.**
+8. **Phase 7 — Virtual game rules and safe touchscreen interactions.**
+9. **Phase 8 — Safe play-area boundaries and accessibility.**
+10. **Phase 9 — Hardening and closed testing.**
+
+See the detailed [Development Roadmap](docs/ROADMAP.md).
 
 ## Repository guide
 
-- `docs/` — product requirements, architecture, data model, privacy, testing, roadmap, and decisions.
-- `apps/mobile/` — planned Unity mobile client.
-- `services/` — planned optional backend services; not required for the first local prototype.
-- `packages/` — shared contracts and reusable code, introduced only when needed.
+- `docs/` — product, architecture, data, privacy, testing, roadmap, and decision records.
+- `apps/mobile/` — planned Unity mobile application; created during Phase 1.
+- `packages/` — shared code or contracts, only when genuinely needed.
+- `services/` — optional future services; not required for the first local prototype.
 - `tools/` — development and validation scripts.
-- `infra/` — deployment and hosting configuration, deferred until a free, suitable option is verified.
+- `infra/` — future infrastructure configuration, only if a suitable option is verified and approved.
 
-## Development workflow
+See [Repository Structure](docs/REPOSITORY_STRUCTURE.md) for the intended layout.
 
-Antigravity implements only the task described in an approved phase prompt. After each task, review the diff, run the stated tests, record evidence and fix issues before continuing. Do not introduce paid services, credentials, or production infrastructure without explicit approval.
+## Working on the project
 
-Start with [the development roadmap](docs/ROADMAP.md), then read [the architecture](docs/ARCHITECTURE.md) and [the repository structure](docs/REPOSITORY_STRUCTURE.md).
+1. Read this README and the relevant documents in `docs/`.
+2. Work only on the currently approved phase and its acceptance criteria.
+3. Keep changes small, focused, and reviewable.
+4. Do not add paid services, paid APIs, subscriptions, or dependencies requiring a paid upgrade without explicit approval.
+5. Do not commit credentials, private keys, tokens, or personal data.
+6. Add or update tests for changed behavior and run the available checks.
+7. Review the complete diff before committing.
+8. Report exactly what changed, which commands were run, test/build results, device details, and known limitations.
 
-## Current limitations
+The detailed instructions for the coding agent are in [Antigravity Workflow](docs/ANTIGRAVITY_WORKFLOW.md).
 
-- Markerless identity continuity across crossings and long occlusions is not guaranteed. The prototype must measure confidence and ask for manual confirmation when uncertain.
-- AR shared-world alignment across multiple phones is a separate technical risk and must be proven on real devices.
-- Free hosting and third-party free tiers have limits and can change. No always-on, internet-accessible multiplayer service is promised at $0.
-- A successful local prototype does not establish production readiness or support for large player counts.
+## Zero-budget policy
+
+The project targets a $0 development budget. Prefer local development and free/open-source tools. Before adopting any editor, package, hosting provider, or third-party service, verify its current license, eligibility, usage limits, privacy terms, and whether a payment method or paid upgrade is required. A free tier is not a promise of unlimited or production-scale service.
+
+Do not introduce cloud hosting, a central database, paid relays, analytics, accounts, monetization, or an admin dashboard into the first prototype without a clear requirement and owner approval.
+
+## Known technical risks
+
+- Reliable participant association through crossings and occlusion is not guaranteed; uncertainty must lead to manual confirmation.
+- Shared AR alignment across devices may be unreliable and must be tested independently.
+- Android AR capabilities vary by device and must be checked against the selected test hardware.
+- Local-network multiplayer must be proven without silently depending on a paid relay.
+- A successful prototype does not establish production readiness, security certification, or support for large player counts.
+
+## Project documentation
+
+- [Product Requirements](docs/PRODUCT_REQUIREMENTS.md)
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Data Model](docs/DATA_MODEL.md)
+- [Privacy and Security](docs/PRIVACY_SECURITY.md)
+- [Test Strategy](docs/TEST_STRATEGY.md)
+- [Development Roadmap](docs/ROADMAP.md)
+- [Repository Structure](docs/REPOSITORY_STRUCTURE.md)
+- [Antigravity Workflow](docs/ANTIGRAVITY_WORKFLOW.md)
+- [Architecture Decision Records](docs/decisions/)
